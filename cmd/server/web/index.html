@@ -668,7 +668,17 @@
 </footer>
 
 <script>
-  function getBase() { return ''; }
+  // 身份证号放在请求体里，不进网址：网址会留在代理日志和浏览器历史里
+  async function post(path, body) {
+    const r = await fetch(path, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(body)
+    });
+    const j = await r.json();
+    if (r.status === 429) throw new Error(j.error);
+    return j;
+  }
 
   // ── Card toggle ──
   const cards = ['validate','info','fake','upgrade'];
@@ -741,8 +751,7 @@
     if (!id) { setError(out, '请输入身份证号'); return; }
     setLoading(out);
     try {
-      const r = await fetch(`${getBase()}/validate?id=${encodeURIComponent(id)}&strict=${strict}`);
-      const j = await r.json();
+      const j = await post('/validate', { id, strict });
       const valid = j.data === true;
       const cb = copyBtn(id);
       out.innerHTML = `
@@ -776,8 +785,7 @@
     if (!id) { setError(out, '请输入身份证号'); return; }
     setLoading(out);
     try {
-      const r = await fetch(`${getBase()}/info?id=${encodeURIComponent(id)}&strict=${strict}`);
-      const j = await r.json();
+      const j = await post('/info', { id, strict });
       if (!j.success) { setError(out, j.error || '无效的身份证号'); return; }
       const d = j.data;
 
@@ -814,8 +822,9 @@
     const out = document.getElementById('result-fake');
     setLoading(out);
     try {
-      const r = await fetch(`${getBase()}/fake`);
+      const r = await fetch('/fake');
       const j = await r.json();
+      if (!j.success) { setError(out, j.error); return; }
       const id = j.data;
       const cb = copyBtn(id);
       out.innerHTML = `<div class="result-id">
@@ -834,8 +843,7 @@
     if (!id) { setError(out, '请输入 15 位身份证号'); return; }
     setLoading(out);
     try {
-      const r = await fetch(`${getBase()}/upgrade?id=${encodeURIComponent(id)}`);
-      const j = await r.json();
+      const j = await post('/upgrade', { id });
       if (!j.success) { setError(out, j.error || '升级失败'); return; }
       const upgraded = j.data;
       const cb = copyBtn(upgraded);

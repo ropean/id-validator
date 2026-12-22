@@ -1,0 +1,36 @@
+# Copied to the server by each deploy (Project Hub), next to app.env and .env.
+name: id-validator${NAME_SUFFIX:-}
+
+services:
+  id-validator:
+    # The deploy writes APP_IMAGE (this commit's image) into .env.
+    image: ${APP_IMAGE:-id-validator:local}
+    build:
+      context: ../..
+      dockerfile: deploy/docker/Dockerfile
+    container_name: id-validator${NAME_SUFFIX:-}
+    restart: unless-stopped
+    # Longer than REQUEST_TIMEOUT_SECONDS (60) + 5, the application's own limit.
+    stop_grace_period: 70s
+    # Fixed port inside the container. On localhost only: the reverse proxy is
+    # the way in, and published ports bypass the host's firewall.
+    ports:
+      - '127.0.0.1:${APP_PORT:-5100}:5100'
+    # The application keeps no data and writes no files.
+    read_only: true
+    volumes:
+      # Read at every start: edit app.env, then `docker restart`.
+      - type: bind
+        source: ./app.env
+        target: /config/app.env
+        read_only: true
+        bind: { create_host_path: false }
+    cap_drop: [ALL]
+    security_opt: ['no-new-privileges:true']
+    mem_limit: ${MEM_LIMIT:-64m}
+    memswap_limit: ${MEM_LIMIT:-64m}
+    cpus: ${CPUS:-0.5}
+    pids_limit: 100
+    logging:
+      driver: json-file
+      options: { max-size: '10m', max-file: '3' }

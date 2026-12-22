@@ -42,7 +42,12 @@ make build && make start
 make docker-build && make docker-up
 ```
 
-Default port is `:5100`, configurable via the `PORT` environment variable.
+Open <http://localhost:5100>. The port inside the container is fixed; `APP_PORT` in
+`deploy/docker/.env` changes the host's. Settings: `deploy/docker/app.env.example`.
+
+The ID number goes in the request body, never in the address, so that no log keeps it:
+`POST /validate` and `POST /info` with `{"id":"...","strict":true}`, `POST /upgrade` with
+`{"id":"..."}`, and `GET /fake`.
 
 ## Usage
 

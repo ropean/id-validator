@@ -10,17 +10,22 @@ build:
 start:
 	./bin/server
 
-docker-build:
-	docker compose -f docker-compose.yml -f docker-compose.dev.yml build
+COMPOSE=docker compose -f deploy/docker/docker-compose.yml
 
-docker-up:
-	docker compose -f docker-compose.yml -f docker-compose.dev.yml up -d
+docker-build:
+	$(COMPOSE) build
+
+docker-up: deploy/docker/app.env
+	$(COMPOSE) up -d
 
 docker-down:
-	docker compose down
+	$(COMPOSE) down
 
 docker-logs:
-	docker compose logs -f
+	$(COMPOSE) logs -f
+
+deploy/docker/app.env:
+	cp deploy/docker/app.env.example $@
 
 golangci-lint:
 	golangci-lint run ./... --color=always --verbose

@@ -42,7 +42,38 @@ make build && make start
 make docker-build && make docker-up
 ```
 
-默认监听 `:5100`，通过环境变量 `PORT` 修改端口。
+浏览器打开 <http://localhost:5100>。
+
+### 接口
+
+身份证号放在请求体里，不放在网址里，这样代理日志和浏览器历史不会留下号码。
+
+| 请求 | 请求体 | 说明 |
+| --- | --- | --- |
+| `POST /validate` | `{"id":"...","strict":true}` | 验证 |
+| `POST /info` | `{"id":"...","strict":true}` | 获取信息 |
+| `POST /upgrade` | `{"id":"..."}` | 15 位升级为 18 位 |
+| `GET /fake` | 无 | 随机生成 |
+| `GET /healthz` | 无 | 健康检查 |
+
+请求体默认最大 64 KiB；每个 IP 每分钟默认最多 120 次，超出返回 `429` 和 `Retry-After`。
+
+### 配置与部署
+
+部署方式：B（容器内只有应用）。原因：计算量小，没有大文件下载。
+
+| 文件 | 内容 | 修改后执行 |
+| --- | --- | --- |
+| `deploy/docker/app.env` | 应用配置，见 `app.env.example` | `docker restart id-validator` |
+| `deploy/docker/.env` | 端口、内存等 compose 设置，见 `.env.example` | `docker compose up -d` |
+
+- 容器内端口固定为 `5100`，对外只改 `APP_PORT`，且只绑定 `127.0.0.1`。
+- 容器以 `10001:10001` 运行，根文件系统只读，不保存任何数据，也不访问外网。网页字体由浏览器从 Google Fonts 加载。
+- 应用不生成链接，也不设置 Cookie，所以没有 `PUBLIC_ORIGIN`。
+- Linux 上手工运行前：`sudo chown 10001:0 app.env && sudo chmod 400 app.env`。
+- 检查配置：`docker compose run --rm --no-deps id-validator check-config`。
+- 线上由 Project Hub 部署：推送到 `release` 后自动构建、扫描和部署；配置在 Hub 里修改。回滚：在 Hub 里重新构建较早的提交。
+- 所有版本都已固定，升级由人工进行。
 
 ## 使用
 

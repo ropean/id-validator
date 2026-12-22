@@ -35,6 +35,8 @@ go.work.sum
 /scripts/additional*
 .env
 .env.*
+*.env
+!.env.example
 
 
 # ── macOS ────────────────────────────────────────────────────────────────────
