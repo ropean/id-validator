@@ -1,0 +1,30 @@
+name: Deploy
+run-name: 'Deploy #${{ inputs.hub_deployment }} to ${{ inputs.environment }}'
+on:
+  workflow_dispatch:
+    inputs:
+      environment:
+        required: true
+        type: string
+      image_tag:
+        required: true
+        type: string
+      build_run_id:
+        required: true
+        type: string
+      hub_deployment:
+        required: true
+        type: string
+jobs:
+  deploy:
+    uses: ropean/github-actions/.github/workflows/deploy-ssh.yml@v1
+    with:
+      environment: ${{ inputs.environment }}
+      image_tag: ${{ inputs.image_tag }}
+      ref: ${{ inputs.image_tag }}
+      build_run_id: ${{ inputs.build_run_id }}
+      hub_deployment: ${{ inputs.hub_deployment }}
+    permissions:
+      contents: read
+      actions: read
+    secrets: inherit

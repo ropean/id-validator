@@ -1,0 +1,19 @@
+name: Build
+on:
+  push:
+    branches: [release]
+  workflow_dispatch:
+    inputs:
+      sha:
+        description: 'Commit to build (empty: the newest of the branch)'
+        required: false
+        type: string
+jobs:
+  build:
+    uses: ropean/github-actions/.github/workflows/build-image.yml@v1
+    with:
+      sha: ${{ inputs.sha }}
+    permissions:
+      contents: read
+      packages: write
+    secrets: inherit
