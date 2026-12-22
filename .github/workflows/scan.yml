@@ -1,0 +1,17 @@
+name: Scan
+run-name: 'Scan ${{ inputs.image_tag }}'
+on:
+  workflow_dispatch:
+    inputs:
+      image_tag:
+        description: 'Commit whose image is scanned'
+        required: true
+        type: string
+jobs:
+  scan:
+    uses: ropean/github-actions/.github/workflows/scan-image.yml@v1
+    with:
+      image_tag: ${{ inputs.image_tag }}
+    permissions:
+      contents: read
+      packages: read
